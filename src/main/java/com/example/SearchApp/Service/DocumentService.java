@@ -1,4 +1,5 @@
 package com.example.SearchApp.Service;
+
 import com.example.SearchApp.Repository.DocumentRepository;
 import com.example.SearchApp.Entity.Document;
 
@@ -22,25 +23,27 @@ public class DocumentService {
 
     @Autowired
     private DocumentRepository repo;
-
-    @Transactional   // 🔥 REQUIRED for OID (very important)
+    @Autowired
+    private TorqueExtractionService torqueExtractionService;
+    @Transactional
     public Document uploadPdf(MultipartFile file) throws Exception {
         byte[] bytes = file.getBytes();
-
-        // Extract text from PDF
         PDDocument pdf = Loader.loadPDF(bytes);
         String text = new PDFTextStripper().getText(pdf);
         pdf.close();
 
-        // Convert byte[] → Blob
         Blob blob = new SerialBlob(bytes);
-
         Document doc = new Document();
         doc.setFilename(file.getOriginalFilename());
-        doc.setFileData(blob);   // ✅ now correct
+        doc.setFileData(blob);
         doc.setContent(text);
 
-        return repo.save(doc);
+        Document saved = repo.save(doc);
+
+        // ✅ Make sure this line exists and is NOT inside any if-block
+        torqueExtractionService.extractAndSave(text, file.getOriginalFilename(), saved);
+
+        return saved;
     }
     public List<Map<String, Object>> listAll() {
         return repo.findAll().stream()
@@ -61,4 +64,5 @@ public class DocumentService {
                 ))
                 .toList();
     }
+
 }

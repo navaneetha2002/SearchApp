@@ -1,0 +1,12 @@
+applications:
+  - name: my-spring-appsss
+    memory: 1G
+    instances: 1
+    path: my-spring-app.jar
+    buildpacks:
+      - java_buildpack
+    env:
+      JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 21.+ } }'
+      SPRING_PROFILES_ACTIVE: cloud
+    services:
+      - SearchApp
